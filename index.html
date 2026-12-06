@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Waves and Sound Calculator</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe}
+input{direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim Waves and Sound Calculator</h1>
+  <p>سرعة الموجة، أوتار وأعمدة هوائية، الضرب، وتأثير دوبلر</p>
+</header>
+<main>
+<section>
+  <h2>1) سرعة الموجة</h2>
+  <div class="grid">
+    <div><label for="f1">التردد f (Hz)</label><input id="f1" value="440"></div>
+    <div><label for="lam">الطول الموجي (m)</label><input id="lam" value="0.78"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runSpeed()">احسب السرعة</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>2) وتر مشدود</h2>
+  <div class="grid">
+    <div><label for="L">الطول L (m)</label><input id="L" value="1"></div>
+    <div><label for="T">الشد T (N)</label><input id="T" value="100"></div>
+    <div><label for="mu">الكتلة لكل متر (kg/m)</label><input id="mu" value="0.01"></div>
+    <div><label for="n">رقم التوافقي</label><input id="n" value="1"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runString()">احسب التردد</button></p>
+  <div id="tout"></div>
+</section>
+
+<section>
+  <h2>3) عمود هوائي (رنين)</h2>
+  <div class="grid">
+    <div><label for="Lp">طول العمود (m)</label><input id="Lp" value="0.5"></div>
+    <div><label for="v">سرعة الصوت (m/s)</label><input id="v" value="343"></div>
+    <div><label for="np">رقم الرنين</label><input id="np" value="1"></div>
+    <div><label for="type">النوع</label><select id="type"><option value="open">مفتوح من الطرفين</option><option value="closed">مغلق من طرف</option></select></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runPipe()">احسب الرنين</button></p>
+  <div id="pout"></div>
+</section>
+
+<section>
+  <h2>4) الضرب وتأثير دوبلر</h2>
+  <div class="grid">
+    <div><label for="fa">تردد 1 (Hz)</label><input id="fa" value="440"></div>
+    <div><label for="fb">تردد 2 (Hz)</label><input id="fb" value="444"></div>
+    <div><label for="fd">تردد المصدر (Hz)</label><input id="fd" value="500"></div>
+    <div><label for="vs">سرعة الراصد (m/s)</label><input id="vs" value="0"></div>
+    <div><label for="vsrc">سرعة المصدر (m/s)</label><input id="vsrc" value="30"></div>
+  </div>
+  <p class="hint">السرعة الموجبة معناها الاقتراب. سرعة الصوت 343 m/s.</p>
+  <p style="margin-top:12px"><button onclick="runDoppler()">احسب الضرب ودوبلر</button></p>
+  <div id="dout"></div>
+</section>
+<footer>أداة طالب غير رسمية، من إعداد Amer Karim</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function n(v){return Number(v).toPrecision(4)}
+function runSpeed(){
+  var box=$('sout');
+  try{
+    var f=Number($('f1').value),lam=Number($('lam').value);
+    var v=WaveCore.speed(f,lam);
+    box.innerHTML='<table>'
+      +'<tr><th>السرعة v</th><td class="num">'+n(v)+' m/s</td></tr>'
+      +'<tr><th>الزمن الدوري T</th><td class="num">'+n(WaveCore.period(f))+' s</td></tr>'
+      +'<tr><th>التردد الزاوي ω</th><td class="num">'+n(WaveCore.angular(f))+' rad/s</td></tr>'
+      +'</table><p class="hint">v = f λ</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runString(){
+  var box=$('tout');
+  try{
+    var o=WaveCore.stringHarmonic($('L').value,$('n').value,$('T').value,$('mu').value);
+    var h2=WaveCore.stringHarmonic($('L').value,2,$('T').value,$('mu').value).f;
+    var h3=WaveCore.stringHarmonic($('L').value,3,$('T').value,$('mu').value).f;
+    box.innerHTML='<table>'
+      +'<tr><th>التردد</th><td class="num">'+n(o.f)+' Hz</td></tr>'
+      +'<tr><th>سرعة الموجة على الوتر</th><td class="num">'+n(Math.sqrt(Number($('T').value)/Number($('mu').value)))+' m/s</td></tr>'
+      +'<tr><th>التوافقي الثاني والثالث</th><td class="num">'+n(h2)+' / '+n(h3)+' Hz</td></tr>'
+      +'</table><p class="hint">f = (n / 2L) √(T/µ). شد أكبر = تردد أعلى، كتلة أكبر للمتر = تردد أقل.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runPipe(){
+  var box=$('pout');
+  try{
+    var L=Number($('Lp').value),v=Number($('v').value),np=Number($('np').value),open=$('type').value==='open';
+    var f=WaveCore.pipeResonance(L,np,v,open);
+    var f2=WaveCore.pipeResonance(L,np+1,v,open);
+    box.innerHTML='<table>'
+      +'<tr><th>التردد الرنان</th><td class="num">'+n(f)+' Hz</td></tr>'
+      +'<tr><th>الرنين التالي</th><td class="num">'+n(f2)+' Hz</td></tr>'
+      +'<tr><th>الأساسي</th><td class="num">'+n(WaveCore.pipeResonance(L,1,v,open))+' Hz</td></tr>'
+      +'</table><p class="hint">'+(open?'مفتوح من الطرفين: f = n v / 2L (كل التوافقيات)':'مغلق من طرف: f = (2n−1) v / 4L (التوافقيات الفردية فقط)')+'</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runDoppler(){
+  var box=$('dout');
+  try{
+    var beats=WaveCore.beats($('fa').value,$('fb').value);
+    var d=WaveCore.doppler($('fd').value,343,$('vs').value,$('vsrc').value);
+    box.innerHTML='<table>'
+      +'<tr><th>عدد الضربات في الثانية</th><td class="num">'+n(beats)+' Hz</td></tr>'
+      +'<tr><th>التردد المسموع (دوبلر)</th><td class="num">'+n(d.f)+' Hz</td></tr>'
+      +'<tr><th>الفرق عن تردد المصدر</th><td class="num">'+n(d.change)+' Hz</td></tr>'
+      +'<tr><th>الاتجاه</th><td>'+(d.approaching?'اقتراب (تردد أعلى)':'ابتعاد (تردد أقل)')+'</td></tr>'
+      +'</table><p class="hint">f\' = f (v + v_r) / (v − v_s)، مع اعتبار الموجب اقترابًا.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+runSpeed();runString();runPipe();runDoppler();
+</script>
+</html>
