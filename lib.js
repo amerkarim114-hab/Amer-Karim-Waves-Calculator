@@ -41,7 +41,8 @@
     if (Math.abs(vSrc) >= v) throw new Error('سرعة المصدر لازم تكون أقل من سرعة الصوت');
     if (Math.abs(vObs) >= v) throw new Error('سرعة الراصد لازم تكون أقل من سرعة الصوت');
     var out = f * (v + vObs) / (v - vSrc);
-    return { f: out, change: out - f, approaching: vObs - vSrc > 0 };
+    // both speeds are positive towards the other body, and either one raises the pitch
+    return { f: out, change: out - f, approaching: vObs + vSrc > 0 };
   }
 
   var api = {
