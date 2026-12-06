@@ -39,6 +39,12 @@ a.ok(W.doppler(500, 340, 0, -34).f < 500);     // source moving away
 close(W.doppler(500, 340, 34, 0).f, 500 * 374 / 340);
 close(W.doppler(500, 340, 0, 34).f, 500 * 340 / 306);
 a.throws(() => W.doppler(500, 340, 0, 340));
+// the approaching flag follows the pitch, not just one of the two speeds
+a.strictEqual(W.doppler(500, 340, 20, 0).approaching, true);
+a.strictEqual(W.doppler(500, 340, 0, 20).approaching, true);
+a.strictEqual(W.doppler(500, 340, -20, 0).approaching, false);
+a.strictEqual(W.doppler(500, 340, 0, -20).approaching, false);
+a.strictEqual(W.doppler(500, 340, 30, -30).approaching, false);
 
 // validation
 a.throws(() => W.speed(0, 1));
